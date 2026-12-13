@@ -45,6 +45,7 @@ module Jekyll::Secinfo
   module CveFilter
     def cve(cvetxt, niets = nil)
       if cvetxt
+        cvetxt = cvetxt.strip
         link = Cve.to_link(cvetxt, @context.registers[:site].config, @context.registers[:page])
         if link
           return link

@@ -648,6 +648,13 @@ RSpec.describe(Jekyll::Secinfo) do
 				        	end
 							expect(@default_filter.output).to include('invalid cve-invalid invalid')
 						end
+
+						specify "should strip surrounding whitespace from the input" do
+							expect(@default_filter.output).to match(%r!padded <a href="[^"]+" class="cve secinfo">CVE-2020-8200</a> padded!)
+							expect(@default_filter.output).to match(%r!block <a href="[^"]+" class="cve secinfo">CVE-2019-0708</a> block!)
+							expect(@default_filter.output).to include('padinvalid cve-invalid padinvalid')
+							expect(@default_filter.output).to include('blank () blank')
+						end
 					end # cve
 
 					describe "cwe filters" do
@@ -677,6 +684,13 @@ RSpec.describe(Jekyll::Secinfo) do
 			        			raise "config type '#{@type}' unexpected"
 				        	end
 							expect(@default_filter.output).to include('invalid cwe-invalid invalid')
+						end
+
+						specify "should strip surrounding whitespace from the input" do
+							expect(@default_filter.output).to match(%r!padded <a href="[^"]+" class="cwe secinfo">CWE-79</a> padded!)
+							expect(@default_filter.output).to match(%r!block <a href="[^"]+" class="cwe secinfo">CWE-89</a> block!)
+							expect(@default_filter.output).to include('padinvalid cwe-invalid padinvalid')
+							expect(@default_filter.output).to include('blank () blank')
 						end
 					end #cwe 
 

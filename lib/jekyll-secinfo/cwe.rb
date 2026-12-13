@@ -45,6 +45,7 @@ module Jekyll::Secinfo
   module CweFilter
     def cwe(cwetxt, niets = nil)
       if cwetxt
+        cwetxt = cwetxt.strip
         link = Cwe.to_link(cwetxt, @context.registers[:site].config, @context.registers[:page])
         if link
           return link

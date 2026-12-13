@@ -1,0 +1,57 @@
+name: Test and publish
+
+on:
+  push:
+    branches: [main, releases]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.3", "3.4", "4.0"]
+    name: Ruby ${{ matrix.ruby }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - name: Run specs
+        run: bundle exec rake
+      - name: Build gem
+        run: bundle exec rake build
+
+  publish:
+    name: Publish to rubygems.org
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/releases'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - name: Check that this version is not on rubygems.org yet
+        run: |
+          version=$(ruby -Ilib -r jekyll-secinfo/version -e 'puts Jekyll::Secinfo::VERSION')
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://rubygems.org/api/v2/rubygems/jekyll-secinfo/versions/$version.json")
+          case "$status" in
+            404) echo "jekyll-secinfo $version is not on rubygems.org yet, publishing." ;;
+            200) echo "::error title=Version already published::jekyll-secinfo $version already exists on rubygems.org, nothing was published. Bump lib/jekyll-secinfo/version.rb to release."
+                 exit 1 ;;
+            *)   echo "::error title=Version check failed::rubygems.org answered HTTP $status for jekyll-secinfo $version, nothing was published."
+                 exit 1 ;;
+          esac
+      - name: Build gem
+        run: bundle exec rake build
+      - name: Push gem
+        run: gem push pkg/*.gem
+        env:
+          GEM_HOST_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
