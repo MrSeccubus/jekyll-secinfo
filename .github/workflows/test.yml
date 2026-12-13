@@ -38,6 +38,17 @@ jobs:
         with:
           ruby-version: "4.0"
           bundler-cache: true
+      - name: Check that this version is not on rubygems.org yet
+        run: |
+          version=$(ruby -Ilib -r jekyll-secinfo/version -e 'puts Jekyll::Secinfo::VERSION')
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://rubygems.org/api/v2/rubygems/jekyll-secinfo/versions/$version.json")
+          case "$status" in
+            404) echo "jekyll-secinfo $version is not on rubygems.org yet, publishing." ;;
+            200) echo "::error title=Version already published::jekyll-secinfo $version already exists on rubygems.org, nothing was published. Bump lib/jekyll-secinfo/version.rb to release."
+                 exit 1 ;;
+            *)   echo "::error title=Version check failed::rubygems.org answered HTTP $status for jekyll-secinfo $version, nothing was published."
+                 exit 1 ;;
+          esac
       - name: Build gem
         run: bundle exec rake build
       - name: Push gem
