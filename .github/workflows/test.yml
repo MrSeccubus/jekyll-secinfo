@@ -1,4 +1,4 @@
-name: Test
+name: Test and publish
 
 on:
   push:
@@ -26,3 +26,21 @@ jobs:
         run: bundle exec rake
       - name: Build gem
         run: bundle exec rake build
+
+  publish:
+    name: Publish to rubygems.org
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/releases'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - name: Build gem
+        run: bundle exec rake build
+      - name: Push gem
+        run: gem push pkg/*.gem
+        env:
+          GEM_HOST_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
