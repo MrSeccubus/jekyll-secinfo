@@ -952,6 +952,19 @@ RSpec.describe(Jekyll::Secinfo) do
 						end
 					end #cwe 			
 				end #custom
+
+				# HTML pages are not passed through kramdown, so the plugin's own markup ends up in the output as is
+				describe "raw html page" do
+					specify "should have double quoted attributes" do
+						output = find_by_title(@site.pages, "Raw HTML page").output
+						expect(output).not_to include("'")
+						["cve", "cwe", "divd"].each do |kind|
+							label = kind == "divd" ? "DIVD-2020-00001" : (kind == "cve" ? "CVE-2020-8200" : "CWE-79")
+							expect(output).to match(%r!#{kind}tag <a href="[^"]+" class="#{kind} secinfo">#{label}</a> #{kind}tag!)
+							expect(output).to match(%r!#{kind}filter <a href="[^"]+" class="#{kind} secinfo">#{label}</a> #{kind}filter!)
+						end
+					end
+				end
 =begin
 =end
         	end #type
