@@ -19,7 +19,7 @@ module Jekyll::Secinfo
         else
           url="#{config["cve"]["url"]}#{m[2]}"
         end
-        return "<a href='#{url}' class='cve secinfo'>CVE-#{m[2]}</a>"
+        return %Q(<a href="#{url}" class="cve secinfo">CVE-#{m[2]}</a>)
       else
         return nil
       end

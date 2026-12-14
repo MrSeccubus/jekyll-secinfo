@@ -20,7 +20,7 @@ module Jekyll::Secinfo
         else
           url="#{config["divd"]["url"]}#{m[2]}"
         end
-        return "<a href='#{url}' class='divd secinfo'>DIVD-#{m[2]}</a>"
+        return %Q(<a href="#{url}" class="divd secinfo">DIVD-#{m[2]}</a>)
       else
         return nil
       end
